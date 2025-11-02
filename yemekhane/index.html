@@ -1,0 +1,395 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Yemekhane Menüsü</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); min-height: 100vh; color: #333; }
+        .container { max-width: 800px; margin: 0 auto; padding: 20px; }
+        .header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 30px; flex-wrap: wrap; gap: 15px; }
+        .logo { color: white; font-size: 28px; font-weight: bold; text-shadow: 2px 2px 4px rgba(0,0,0,0.3); }
+        .day-selector { position: relative; }
+        .dropdown-btn { background: rgba(255, 255, 255, 0.2); color: white; border: 2px solid rgba(255, 255, 255, 0.3); padding: 12px 24px; border-radius: 25px; cursor: pointer; font-size: 16px; font-weight: 500; backdrop-filter: blur(10px); transition: all 0.3s ease; }
+        .dropdown-btn:hover { background: rgba(255, 255, 255, 0.3); transform: translateY(-2px); box-shadow: 0 8px 25px rgba(0,0,0,0.2); }
+        .dropdown-menu { position: absolute; top: 100%; right: 0; background: white; border-radius: 15px; box-shadow: 0 15px 35px rgba(0,0,0,0.1); display: none; min-width: 200px; z-index: 1000; margin-top: 10px; max-height: 400px; overflow-y: auto; }
+        .dropdown-menu.show { display: block; animation: fadeInDown 0.3s ease; }
+        @keyframes fadeInDown { from { opacity: 0; transform: translateY(-10px); } to { opacity: 1; transform: translateY(0); } }
+        .dropdown-item { padding: 15px 20px; cursor: pointer; transition: all 0.3s ease; border-bottom: 1px solid #f0f0f0; }
+        .dropdown-item:first-child { border-radius: 15px 15px 0 0; }
+        .dropdown-item:last-child { border-radius: 0 0 15px 15px; border-bottom: none; }
+        .dropdown-item:hover { background: linear-gradient(135deg, #667eea, #764ba2); color: white; }
+        .dropdown-item.active { background: linear-gradient(135deg, #667eea, #764ba2); color: white; font-weight: bold; }
+        .menu-card { background: rgba(255, 255, 255, 0.95); border-radius: 20px; padding: 30px; backdrop-filter: blur(20px); box-shadow: 0 20px 60px rgba(0,0,0,0.1); border: 1px solid rgba(255, 255, 255, 0.2); }
+        .date-header { text-align: center; margin-bottom: 25px; padding: 15px; background: linear-gradient(135deg, #667eea, #764ba2); color: white; border-radius: 15px; font-size: 20px; font-weight: bold; }
+        .meal-section { margin-bottom: 25px; }
+        .meal-title { font-size: 22px; color: #667eea; margin-bottom: 15px; padding-bottom: 8px; border-bottom: 2px solid #667eea; font-weight: bold; }
+        
+        /* NOT ŞERİT STİLİ */
+        .note-section {
+            background-color: #ffeaa7; 
+            color: #c0392b; 
+            padding: 8px 15px; 
+            border-radius: 5px; 
+            margin-bottom: 15px; 
+            font-weight: 500;
+            border: 1px solid #fab1a0;
+            font-size: 14px; 
+            line-height: 1.4;
+        }
+        .note-title {
+            font-weight: bold;
+            margin-right: 5px; 
+            display: inline; 
+        }
+        /* NOT ŞERİT STİLİ SONU */
+        
+        .menu-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 20px; }
+        .menu-item { background: linear-gradient(135deg, #f8f9ff, #e8edff); padding: 15px; border-radius: 12px; border-left: 4px solid #667eea; transition: all 0.3s ease; }
+        .menu-item:hover { transform: translateY(-3px); box-shadow: 0 8px 25px rgba(102, 126, 234, 0.2); }
+        .menu-item-title { font-weight: bold; color: #333; margin-bottom: 8px; font-size: 14px; }
+        .menu-item-content { color: #666; font-size: 13px; line-height: 1.4; }
+        .today-badge { background: linear-gradient(135deg, #ff6b6b, #ee5a24); color: white; padding: 5px 15px; border-radius: 20px; font-size: 12px; margin-left: 10px; animation: pulse 2s infinite; }
+        @keyframes pulse { 0% { transform: scale(1); } 50% { transform: scale(1.05); } 100% { transform: scale(1); } }
+        .signature { text-align: center; margin-top: 15px; padding: 8px; font-size: 14px; color: #e74c3c; font-weight: bold; position: relative; }
+        .hit-counter { position: absolute; left: 0; bottom: 0; opacity: 0.8; }
+        .hit-counter img { height: 16px; width: auto; }
+        @media (max-width: 768px) { .container { padding: 15px; } .header { flex-direction: column; text-align: center; } .logo { font-size: 24px; } .menu-card { padding: 20px; } .menu-grid { grid-template-columns: 1fr; } }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <div class="logo">🍽️ Yemekhane Menüsü</div>
+            <div class="day-selector">
+                <button class="dropdown-btn" onclick="toggleDropdown()">Tüm Günler ▼</button>
+                <div class="dropdown-menu" id="dropdownMenu">
+                    <div class="dropdown-item" onclick="selectDate('today')">Bugün</div>
+                    <div class="dropdown-item" onclick="selectDate('2025-11-01')">1 Kasım 2025</div>
+                    <div class="dropdown-item" onclick="selectDate('2025-11-02')">2 Kasım 2025</div>
+                    <div class="dropdown-item" onclick="selectDate('2025-11-03')">3 Kasım 2025</div>
+                    <div class="dropdown-item" onclick="selectDate('2025-11-04')">4 Kasım 2025</div>
+                    <div class="dropdown-item" onclick="selectDate('2025-11-05')">5 Kasım 2025</div>
+                    <div class="dropdown-item" onclick="selectDate('2025-11-06')">6 Kasım 2025</div>
+                    <div class="dropdown-item" onclick="selectDate('2025-11-07')">7 Kasım 2025</div>
+                    <div class="dropdown-item" onclick="selectDate('2025-11-08')">8 Kasım 2025</div>
+                    <div class="dropdown-item" onclick="selectDate('2025-11-09')">9 Kasım 2025</div>
+                    <div class="dropdown-item" onclick="selectDate('2025-11-10')">10 Kasım 2025</div>
+                    <div class="dropdown-item" onclick="selectDate('2025-11-11')">11 Kasım 2025</div>
+                    <div class="dropdown-item" onclick="selectDate('2025-11-12')">12 Kasım 2025</div>
+                    <div class="dropdown-item" onclick="selectDate('2025-11-13')">13 Kasım 2025</div>
+                    <div class="dropdown-item" onclick="selectDate('2025-11-14')">14 Kasım 2025</div>
+                    <div class="dropdown-item" onclick="selectDate('2025-11-15')">15 Kasım 2025</div>
+                    <div class="dropdown-item" onclick="selectDate('2025-11-16')">16 Kasım 2025</div>
+                    <div class="dropdown-item" onclick="selectDate('2025-11-17')">17 Kasım 2025</div>
+                    <div class="dropdown-item" onclick="selectDate('2025-11-18')">18 Kasım 2025</div>
+                    <div class="dropdown-item" onclick="selectDate('2025-11-19')">19 Kasım 2025</div>
+                    <div class="dropdown-item" onclick="selectDate('2025-11-20')">20 Kasım 2025</div>
+                    <div class="dropdown-item" onclick="selectDate('2025-11-21')">21 Kasım 2025</div>
+                    <div class="dropdown-item" onclick="selectDate('2025-11-22')">22 Kasım 2025</div>
+                    <div class="dropdown-item" onclick="selectDate('2025-11-23')">23 Kasım 2025</div>
+                    <div class="dropdown-item" onclick="selectDate('2025-11-24')">24 Kasım 2025</div>
+                    <div class="dropdown-item" onclick="selectDate('2025-11-25')">25 Kasım 2025</div>
+                    <div class="dropdown-item" onclick="selectDate('2025-11-26')">26 Kasım 2025</div>
+                    <div class="dropdown-item" onclick="selectDate('2025-11-27')">27 Kasım 2025</div>
+                    <div class="dropdown-item" onclick="selectDate('2025-11-28')">28 Kasım 2025</div>
+                    <div class="dropdown-item" onclick="selectDate('2025-11-29')">29 Kasım 2025</div>
+                    <div class="dropdown-item" onclick="selectDate('2025-11-30')">30 Kasım 2025</div>
+                </div>
+            </div>
+        </div>
+        <div class="menu-card">
+            <div class="date-header" id="dateHeader">Menü Yükleniyor...</div>
+            <div class="meal-section">
+                <div class="meal-title">🌅 Sabah Kahvaltısı</div>
+                <div class="menu-grid" id="breakfastGrid"></div>
+                <div class="signature">İletişim: Salih Erdem</div>
+            </div>
+            <div class="meal-section">
+                <div class="meal-title">🌙 Akşam Yemeği</div>
+                <div id="dinnerGrid"></div> 
+                <div class="signature">
+                    <a href="https://hitscounter.dev/api/hit?url=https%3A%2F%2Fbattalgaziyemekhane.netlify.app%2F&label=%E2%80%8E&icon=display&color=%23198754&message=&style=social&tz=UTC" class="hit-counter" target="_blank">
+                        <img src="https://hitscounter.dev/api/hit?url=https%3A%2F%2Fbattalgaziyemekhane.netlify.app%2F&label=%E2%80%8E&icon=display&color=%23198754&message=&style=social&tz=UTC" alt="">
+                    </a>
+                    İletişim: Salih Erdem
+                </div>
+            </div>
+        </div>
+    </div>
+    <script>
+// Menü verileri artık notsuz olarak tutuluyor
+const menuData = {
+    '2025-11-01': {
+        breakfast: { main: 'Menemen', pastry: 'Sade Poğaça', cheese: 'Kaşar Peynir', olive: 'Siyah/Yeşil Zeytin', spread: 'Tahinli Pekmez', bread: 'Çeyrek Ekmek', drink: '500 ml Su', hot_drink: 'Çay/Bitki Çayı' },
+        dinner: { soup: 'Yayla Ç/ Domates Ç', main: 'Tavuk Sote / İmam Bayıldı', side: 'Şehriyeli Bulgur Pilavı', salad: 'Havuç Tarator', bread: 'Çeyrek Ekmek', drink: '500 ml Su' }
+    },
+    '2025-11-02': {
+        breakfast: { main: 'Patates Kızartması', egg: 'Haşlanmış Yumurta', cheese: 'Beyaz Peynir', olive: 'Siyah/Yeşil Zeytin', salad: 'Mevsim Sebzeleri Söğüş', bread: 'Çeyrek Ekmek', drink: '500 ml Su', hot_drink: 'Çay/Bitki Çayı' },
+        dinner: { soup: 'Ezogelin Ç./ Yüksük Ç.', main: 'Etsiz Nohut / Karışık Kızartma', side: 'Pirinç Pilavı', dessert: 'Baklava (Cevizli)', bread: 'Çeyrek Ekmek', drink: '500 ml Su' }
+    },
+    '2025-11-03': {
+        breakfast: { main: 'Sucuklu Yumurta', dessert: 'Kakaolu Kek', cheese: 'Yöresel Peynir', olive: 'Siyah/Yeşil Zeytin', spread: 'Bal+Tereyağ', bread: 'Çeyrek Ekmek', drink: '500 ml Su', hot_drink: 'Çay/Bitki Çayı' },
+        dinner: { soup: 'Mercimek Ç./Düğün Ç.', main: 'Kemiksiz Tavuk Izgara/ Karışık Dolma', side: 'Salçalı Makarna', dessert: 'Pembe Sultan', bread: 'Çeyrek Ekmek', drink: '500 ml Su' }
+    },
+    '2025-11-04': {
+        breakfast: { main: 'Karışık Kızartma', egg: 'Haşlanmış Yumurta', cheese: 'Beyaz Peynir', olive: 'Siyah/Yeşil Zeytin', spread: 'Reçel Çeşitleri', bread: 'Çeyrek Ekmek', drink: '500 ml Su', hot_drink: 'Çay/Bitki Çayı' },
+        dinner: { soup: 'Yayla Ç./ Şehriye Ç.', main: 'Karnıyarık /Taze Fasulye', side: 'Şehriyeli Bulgur Pilavı', dessert: 'Sütlaç', bread: 'Çeyrek Ekmek', drink: '500 ml Su' }
+    },
+    '2025-11-05': {
+        breakfast: { main: 'Sade Omlet', pastry: 'Simit', cheese: 'Kaşar Peynir', olive: 'Siyah/Yeşil Zeytin', salad: 'Mevsim Sebzeleri Söğüş', bread: 'Çeyrek Ekmek', drink: '500 ml Su', hot_drink: 'Çay/Bitki Çayı' },
+        dinner: { soup: 'Ezogelin Ç./ Mehir Ç.', main: 'Piliç Kavurma/ Mantar Sote', side: 'Pirinç Pilavı', salad: 'Salata', bread: 'Çeyrek Ekmek', drink: '500 ml Su' }
+    },
+    '2025-11-06': {
+        breakfast: { main: 'Sosis Kokteyl (Salçalı veya Kızartma)', egg: 'Haşlanmış Yumurta', cheese: 'Beyaz Peynir', olive: 'Siyah/Yeşil Zeytin', spread: 'Sürülebilir Çikolata', bread: 'Çeyrek Ekmek', drink: '500 ml Su', hot_drink: 'Çay/Bitki Çayı' },
+        dinner: { soup: 'Mercimek Ç./Ayran Aşı Ç', main: 'İnegöl Köfte/Peynirli-Kaşarlı Pide', side: 'Salçalı Makarna', salad: 'Borani', bread: 'Çeyrek Ekmek', drink: '500 ml Su' }
+    },
+    '2025-11-07': {
+        breakfast: { main: 'Peynirli Omlet', pastry: 'Çikolatalı Milföy Börek', cheese: 'Kaşar Peynir', olive: 'Siyah/Yeşil Zeytin', salad: 'Mevsim Sebzeleri Söğüş', bread: 'Çeyrek Ekmek', drink: '500 ml Su', hot_drink: 'Çay/Bitki Çayı' },
+        dinner: { soup: 'Yayla Ç./ Yüksük Ç', main: 'Etsiz Kuru Fasulye  / Salçalı Patates kavurması', side: 'Şehriyeli Bulgur Pilavı', dessert: 'Şekerpare', salad: 'Turşu', bread: 'Çeyrek Ekmek', drink: '500 ml Su' }
+    },
+    '2025-11-08': {
+        breakfast: { main: 'Patates Kızartması', egg: 'Haşlanmış Yumurta', cheese: 'Beyaz Peynir', olive: 'Siyah/Yeşil Zeytin', fruit: 'Elma', bread: 'Çeyrek Ekmek', drink: '500 ml Su', hot_drink: 'Çay/Bitki Çayı' },
+        dinner: { soup: 'Ezogelin Ç./Tavuk Ç', main: 'Çiftlik Kebap/Karnabahar Graten', side: 'Pirinç Pilavı', salad: 'Salata', bread: 'Çeyrek Ekmek', drink: '500 ml Su' }
+    },
+    '2025-11-09': {
+        breakfast: { main: 'Kaşarlı Omlet', pastry: 'Dere Otlu Poğaça', cheese: 'Labne Peynir', olive: 'Siyah/Yeşil Zeytin', spread: 'Tahinli Pekmez', bread: 'Çeyrek Ekmek', drink: '500 ml Su', hot_drink: 'Çay/Bitki Çayı' },
+        dinner: { soup: 'Mercimek Ç/ Yayla Ç', main: 'Tavuk Tantuni /İmam Bayıldı', side: 'Yoğurtlu Makarna', dessert: 'Browni', bread: 'Çeyrek Ekmek', drink: '500 ml Su' }
+    },
+    '2025-11-10': {
+        breakfast: { main: 'Karışık Pizza', egg: 'Haşlanmış Yumurta', cheese: 'Beyaz Peynir', olive: 'Siyah/Yeşil Zeytin', spread: 'Reçel Çeşitleri', bread: 'Çeyrek Ekmek', drink: '500 ml Su', hot_drink: 'Çay/Bitki Çayı' },
+        dinner: { soup: 'Ezogelin Ç./Ayran Aşı Ç.', main: 'İzmir Köfte/ Bezelye Yemeği', side: 'Sebzeli Bulgur Pilavı', salad: 'Ezme', bread: 'Çeyrek Ekmek', drink: '500 ml Su' }
+    },
+    '2025-11-11': {
+        breakfast: { main: 'Patatesli Yumurta', pastry: 'Sade Açma', cheese: 'Kaşar Peynir', olive: 'Siyah/Yeşil Zeytin', salad: 'Mevsim Sebzeleri Söğüş', bread: 'Çeyrek Ekmek', drink: '500 ml Su', hot_drink: 'Çay/Bitki Çayı' },
+        dinner: { soup: 'Mercimek Ç./ Köz Patlıcan Ç.', main: 'Kemiksiz Izgara Tavuk/Domates Soslu Karışık Kızartma', side: 'Mantı', salad: 'Salata', bread: 'Çeyrek Ekmek', drink: '500 ml Su' }
+    },
+    '2025-11-12': {
+        breakfast: { main: 'Peynirli Börek', egg: 'Haşlanmış Yumurta', cheese: 'Krem Peynir', olive: 'Siyah/Yeşil Zeytin', dessert: 'Helva', bread: 'Çeyrek Ekmek', drink: '500 ml Su', hot_drink: 'Çay/Bitki Çayı' },
+        dinner: { soup: 'Yayla Ç./ Yüksük Ç.', main: 'Sivas Köfte/Mücver', side: 'Şehriyeli Pirinç Pilavı', drink1: 'Ayran', bread: 'Çeyrek Ekmek', drink: '500 ml Su' }
+    },
+    '2025-11-13': {
+        breakfast: { main: 'Sade Omlet', pastry: 'Simit', cheese: 'Beyaz Peynir', olive: 'Siyah/Yeşil Zeytin', fruit: 'Mandalina', bread: 'Çeyrek Ekmek', drink: '500 ml Su', hot_drink: 'Çay/Bitki Çayı' },
+        dinner: { soup: 'Ezogelin Ç./Domates Ç.', main: 'Piliç Kavurma/Karışık Dolma', side: 'Yoğurtlu Makarna', dessert: 'Revani', bread: 'Çeyrek Ekmek', drink: '500 ml Su' }
+    },
+    '2025-11-14': {
+        breakfast: { main: 'Patates Kızartması', egg: 'Haşlanmış Yumurta', cheese: 'Kaşar Peynir', olive: 'Siyah/Yeşil Zeytin', spread: 'Sürülebilir Çikolata', bread: 'Çeyrek Ekmek', drink: '500 ml Su', hot_drink: 'Çay/Bitki Çayı' },
+        dinner: { soup: 'Mercimek Ç./ Mahluta Ç', main: 'Orman Kebap / Çiğköfte', side: 'Şehriyeli Pirinç Pilavı', salad: 'Babagannuş', bread: 'Çeyrek Ekmek', drink: '500 ml Su' }
+    },
+    '2025-11-15': {
+        breakfast: { main: 'Sucuklu Yumurta', pastry: 'Patates Kroket', cheese: 'Beyaz Peynir', olive: 'Siyah/Yeşil Zeytin', salad: 'Mevsim Sebzeleri Söğüş', bread: 'Çeyrek Ekmek', drink: '500 ml Su', hot_drink: 'Çay/Bitki Çayı' },
+        dinner: { soup: 'Yayla Ç./ Şehriye Ç.', main: 'Tavuk Sote/Patates Tiridi', side: 'Salçalı Makarna', salad: 'Yoğurt', bread: 'Çeyrek Ekmek', drink: '500 ml Su' }
+    },
+    '2025-11-16': {
+        breakfast: { pastry: 'Zeytinli/Peynirli Açma', egg: 'Haşlanmış Yumurta', cheese: 'Yöresel Peynir', olive: 'Siyah/Yeşil Zeytin', spread: 'Bal+Tereyağ', bread: 'Çeyrek Ekmek', drink: '500 ml Su', hot_drink: 'Çay/Bitki Çayı' },
+        dinner: { soup: 'Ezogelin Ç./ Ayran Aşı Ç.', main: 'Etsiz Nohut/Yoğurtlu Karışık Kızartma', side: 'Bulgur pilavı', dessert: 'Kadayıf (Cevizli)', bread: 'Çeyrek Ekmek', drink: '500 ml Su' }
+    },
+    '2025-11-17': {
+        breakfast: { main: 'Kaşarlı Omlet', dessert: 'Sade Kek', cheese: 'Beyaz Peynir', olive: 'Siyah/Yeşil Zeytin', spread: 'Tahinli Pekmez', bread: 'Çeyrek Ekmek', drink: '500 ml Su', hot_drink: 'Çay/Bitki Çayı' },
+        dinner: { soup: 'Mercimek Ç./ Mahluta', main: 'Tavuk Köfte / Sebzeli Güveç', side: 'Çiğköfte', salad: 'Havuç Tarator', bread: 'Çeyrek Ekmek', drink: '500 ml Su' }
+    },
+    '2025-11-18': {
+        breakfast: { main: 'Patates Kızartması', egg: 'Haşlanmış Yumurta', cheese: 'Labne Peynir', olive: 'Siyah/Yeşil Zeytin', salad: 'Mevsim Sebzeleri Söğüş', bread: 'Çeyrek Ekmek', drink: '500 ml Su', hot_drink: 'Çay/Bitki Çayı' },
+        dinner: { soup: 'Yayla Ç./ Şehriye Ç.', main: 'Tas Kebap/Karışık Dolma+Yoğurt', side: 'Şehriyeli Pirinç Pilavı', dessert: 'Triliçe', bread: 'Çeyrek Ekmek', drink: '500 ml Su' }
+    },
+    '2025-11-19': {
+        breakfast: { main: 'Menemen', pastry: 'Simit', cheese: 'Beyaz Peynir', olive: 'Siyah/Yeşil Zeytin', spread: 'Reçel Çeşitleri', bread: 'Çeyrek Ekmek', drink: '500 ml Su', hot_drink: 'Çay/Bitki Çayı' },
+        dinner: { soup: 'Ezogelin Ç./ Sebze Ç.', main: 'Kemiksiz Izgara Tavuk /Patates Salatası', side: 'Salçalı Bulgur Pilavı', salad: 'Salata', bread: 'Çeyrek Ekmek', drink: '500 ml Su' }
+    },
+    '2025-11-20': {
+        breakfast: { main: 'Sosis Kokteyl (Salçalı veya Kızartma)', egg: 'Haşlanmış Yumurta', cheese: 'Yöresel Peynir', olive: 'Siyah/Yeşil Zeytin', salad: 'Mevsim Sebzeleri Söğüş', bread: 'Çeyrek Ekmek', drink: '500 ml Su', hot_drink: 'Çay/Bitki Çayı' },
+        dinner: { soup: 'Mercimek Ç./Düğün Ç.', main: 'Malatya Tava/Tepsi Kumpir', side: 'Nohutlu Pirinç Pilavı', salad: 'Rus Salatası', bread: 'Çeyrek Ekmek', drink: '500 ml Su' }
+    },
+    '2025-11-21': {
+        breakfast: { main: 'Sade Omlet', pastry: 'Peynirli Milföy Börek', cheese: 'Beyaz Peynir', olive: 'Siyah/Yeşil Zeytin', spread: 'Bal+Tereyağ', bread: 'Çeyrek Ekmek', drink: '500 ml Su', hot_drink: 'Çay/Bitki Çayı' },
+        dinner: { soup: 'Yayla Ç./Erişteli Y. Mercimik Ç.', main: 'Tavuk Sote / Domates soslu Karışık Kızartma', side: 'Yoğurtlu Makarna', dessert: 'İrmik Helvası', bread: 'Çeyrek Ekmek', drink: '500 ml Su' }
+    },
+    '2025-11-22': {
+        breakfast: { main: 'Patates Kızartması', egg: 'Haşlanmış Yumurta', cheese: 'Kaşar Peynir', olive: 'Siyah/Yeşil Zeytin', salad: 'Mevsim Sebzeleri Söğüş', bread: 'Çeyrek Ekmek', drink: '500 ml Su', hot_drink: 'Çay/Bitki Çayı' },
+        dinner: { soup: 'Ezogelin Ç./ Ayran Aşı Ç.', main: 'Etsiz Kuru Fasulye / Çiğköfte', side: 'Bulgur Pilavı', salad: 'Salata + Yoğurt', bread: 'Çeyrek Ekmek', drink: '500 ml Su' }
+    },
+    '2025-11-23': {
+        breakfast: { main: 'Peynirli Omlet', pastry: 'Dere Otlu Poğaça', cheese: 'Beyaz Peynir', olive: 'Siyah/Yeşil Zeytin', spread: 'Sürülebilir Çikolata', bread: 'Çeyrek Ekmek', drink: '500 ml Su', hot_drink: 'Çay/Bitki Çayı' },
+        dinner: { soup: 'Mercimek Ç/ Tavuklu Şehriye Ç', main: 'Lahmacun(60g) + Yeşillik/ Kaşarlı Sebzelİ Pizza', side: 'Yoğurtlu Makarna', salad: 'Ezme', bread: 'Çeyrek Ekmek', drink: '500 ml Su' }
+    },
+    '2025-11-24': {
+        breakfast: { main: 'Patatesli Börek', egg: 'Haşlanmış Yumurta', cheese: 'Yöresel Peynir', olive: 'Siyah/Yeşil Zeytin', salad: 'Mevsim Sebzeleri Söğüş', bread: 'Çeyrek Ekmek', drink: '500 ml Su', hot_drink: 'Çay/Bitki Çayı' },
+        dinner: { soup: 'Yayla Ç./Mahluta Ç.', main: 'Tavuk Fajita / İmam Bayıldı', side: 'Şehriyeli Pirinç Pilavı', dessert: 'Islak Kek', bread: 'Çeyrek Ekmek', drink: '500 ml Su' }
+    },
+    '2025-11-25': {
+        breakfast: { main: 'Sucuklu Yumurta', pastry: 'Sade Açma', cheese: 'Beyaz Peynir', olive: 'Siyah/Yeşil Zeytin', dessert: 'Helva', bread: 'Çeyrek Ekmek', drink: '500 ml Su', hot_drink: 'Çay/Bitki Çayı' },
+        dinner: { soup: 'Ezogelin Ç./ Ayran Aşı Ç.', main: 'Et Tantuni/ Kabak Kavurma', side: 'Salçalı Makarna', salad: 'Cacık', bread: 'Çeyrek Ekmek', drink: '500 ml Su' }
+    },
+    '2025-11-26': {
+        breakfast: { main: 'Patates Kızartması', egg: 'Haşlanmış Yumurta', cheese: 'Krem Peynir', olive: 'Siyah/Yeşil Zeytin', spread: 'Sürülebilir Çikolata', bread: 'Çeyrek Ekmek', drink: '500 ml Su', hot_drink: 'Çay/Bitki Çayı' },
+        dinner: { soup: 'Süzme Mercimek Ç./ Domates Ç', main: 'Et Sote / Sebzeli Güveç', side: 'Şehriyeli Bulgur Pilavı', salad: 'Haydari', bread: 'Çeyrek Ekmek', drink: '500 ml Su' }
+    },
+    '2025-11-27': {
+        breakfast: { main: 'Peynirli Omlet', pastry: 'Simit', cheese: 'Kaşar Peynir', olive: 'Siyah/Yeşil Zeytin', spread: 'Tahinli Pekmez', bread: 'Çeyrek Ekmek', drink: '500 ml Su', hot_drink: 'Çay/Bitki Çayı' },
+        dinner: { soup: 'Yayla Ç/Tutmuç Ç', main: 'Köri Soslu Tavuk / Sebzeli Ekşili Bulgur Köfte', side: 'Pirinç Pilavı', salad: 'Salata', bread: 'Çeyrek Ekmek', drink: '500 ml Su' }
+    },
+    '2025-11-28': {
+        breakfast: { main: 'Karışık Pizza', egg: 'Haşlanmış Yumurta', cheese: 'Beyaz Peynir', olive: 'Siyah/Yeşil Zeytin', spread: 'Reçel Çeşitleri', bread: 'Çeyrek Ekmek', drink: '500 ml Su', hot_drink: 'Çay/Bitki Çayı' },
+        dinner: { soup: 'Ezogelin Ç/ Mercimek Ç', main: 'Sivas Köfte/Patatesli Pide', side: 'Köri Soslu Makarna', fruit: 'Elma', bread: 'Çeyrek Ekmek', drink: '500 ml Su' }
+    },
+    '2025-11-29': {
+        breakfast: { main: 'Sade Omlet', pastry: 'Çikolatalı Milföy Börek', cheese: 'Kaşar Peynir', olive: 'Siyah/Yeşil Zeytin', salad: 'Mevsim Sebzeleri Söğüş', bread: 'Çeyrek Ekmek', drink: '500 ml Su', hot_drink: 'Çay/Bitki Çayı' },
+        dinner: { soup: 'Yayla Ç/ Tarhana Ç', main: 'Etsiz Nohut/Yöresel Yemek', side: 'Şehriyeli Bulgur Pilavı', salad: 'Salata', bread: 'Çeyrek Ekmek', drink: '500 ml Su' }
+    },
+    '2025-11-30': {
+        breakfast: { main: 'Patates Kızartması', egg: 'Haşlanmış Yumurta', cheese: 'Beyaz Peynir', olive: 'Siyah/Yeşil Zeytin', spread: 'Tahinli Pekmez', bread: 'Çeyrek Ekmek', drink: '500 ml Su', hot_drink: 'Çay/Bitki Çayı' },
+        dinner: { soup: 'Ezogelin Ç/ Sebze Ç', main: 'Tavuk Sote/Kumpir', side: 'Şehriyeli Pirinç Pilavı', dessert: 'Tulumba', salad: 'Turşu', bread: 'Çeyrek Ekmek', drink: '500 ml Su' }
+    }
+};
+
+const itemIcons = { soup: '🍲', main: '🍽️', side: '🍚', salad: '🥗', dessert: '🧁', fruit: '🍇', bread: '🍞', drink: '💧', drink1: '🥛', egg: '🥚', cheese: '🧀', olive: '🫒', spread: '🍯', pastry: '🥨', hot_drink: '☕' };
+const itemNames = { soup: 'Çorba', main: 'Ana Yemek', side: 'Yan Yemek', salad: 'Salata/Meze', dessert: 'Tatlı', fruit: 'Meyve', bread: 'Ekmek', drink: 'İçecek (Su)', drink1: 'İçecek', egg: 'Yumurta', cheese: 'Peynir', olive: 'Zeytin', spread: 'Sürülebilir', pastry: 'Hamur İşi', hot_drink: 'Sıcak İçecek' };
+let currentDate = '2025-11-01'; // Varsayılan tarih
+let dinnerNotes = {}; // Notları buraya çekeceğiz
+
+function getTodayDate() { const t = new Date(); return `${t.getFullYear()}-${String(t.getMonth() + 1).padStart(2, '0')}-${String(t.getDate()).padStart(2, '0')}`;}
+
+function formatDate(d) { const mo = ['Ocak', 'Şubat', 'Mart', 'Nisan', 'Mayıs', 'Haziran', 'Temmuz', 'Ağustos', 'Eylül', 'Ekim', 'Kasım', 'Aralık']; const dy = ['Pazar', 'Pazartesi', 'Salı', 'Çarşamba', 'Perşembe', 'Cuma', 'Cumartesi']; const dt = new Date(d + 'T00:00:00'); return `${dt.getDate()} ${mo[dt.getMonth()]} ${dt.getFullYear()} - ${dy[dt.getDay()]}`;}
+
+// Notları JSON dosyasından çekmek için yeni fonksiyon (Fetch API)
+async function loadData() {
+    try {
+        const response = await fetch('notes.json');
+        if (!response.ok) {
+            // Dosya bulunamazsa (404) veya başka bir hata olursa
+            throw new Error(`HTTP Hata: ${response.status} - notes.json dosyası bulunamadı veya yüklenemedi.`);
+        }
+        dinnerNotes = await response.json();
+        
+        // Notları menü verisiyle birleştir:
+        for (const date in menuData) {
+            if (menuData[date].dinner && dinnerNotes[date]) {
+                menuData[date].dinner.note = dinnerNotes[date];
+            }
+        }
+        
+    } catch (error) {
+        console.error("Notlar yüklenirken hata oluştu:", error);
+        // Hata durumunda bile menüyü göstermeye devam et.
+    }
+    
+    // Veri yüklendikten sonra menüyü göster
+    const todayStr = getTodayDate();
+    if (menuData[todayStr]) {
+        currentDate = todayStr;
+        document.querySelector('.dropdown-item').classList.add('active');
+    } else {
+        // Eğer bugünün menüsü yoksa, varsayılan olarak Kasım ayının ilk gününe git
+        currentDate = '2025-11-01'; 
+        // İlk günün dropdown listesindeki indexini bulup aktif et
+        const menuKeys = Object.keys(menuData);
+        const index = menuKeys.indexOf('2025-11-01');
+        if (index !== -1 && document.querySelectorAll('.dropdown-item')[index + 1]) {
+            document.querySelectorAll('.dropdown-item')[index + 1].classList.add('active');
+        }
+    }
+    displayMenu(currentDate);
+}
+
+
+function displayMenu(d) {
+    const menu = menuData[d];
+    const bg = document.getElementById('breakfastGrid');
+    const dg = document.getElementById('dinnerGrid');
+    const dh = document.getElementById('dateHeader');
+    
+    if (!menu) {
+        bg.innerHTML = '<div class="menu-item"><div class="menu-item-title">Bu tarih için menü bulunamadı</div></div>';
+        dg.innerHTML = '<div class="menu-item"><div class="menu-item-title">Akşam menüsü henüz hazır değil</div></div>';
+        dh.innerHTML = formatDate(d);
+        return;
+    }
+    
+    const today = getTodayDate();
+    const badge = d === today ? '<span class="today-badge">BUGÜN</span>' : '';
+    dh.innerHTML = formatDate(d) + ' ' + badge;
+    
+    let bh = '';
+    if (menu.breakfast) {
+        for (const [k, v] of Object.entries(menu.breakfast)) {
+            if (v) {
+                const ic = itemIcons[k] || '🍽️';
+                const nm = itemNames[k] || k;
+                bh += `<div class="menu-item"><div class="menu-item-title">${ic} ${nm}</div><div class="menu-item-content">${v}</div></div>`;
+            }
+        }
+    }
+    bg.innerHTML = bh || '<div class="menu-item"><div class="menu-item-title">Kahvaltı menüsü bulunamadı</div></div>';
+    
+    if (menu.dinner) {
+        let dnh = '';
+        
+        // 1. Notu ekle (artık fetch ile çekildi ve menuData'ya eklendi)
+        const note = menu.dinner.note;
+        if (note) {
+            dnh += `<div class="note-section"><span class="note-title">🔔 Önemli Not:</span>${note}</div>`;
+        }
+        
+        // 2. Menü öğelerini ekle
+        dnh += '<div class="menu-grid">';
+        for (const [k, v] of Object.entries(menu.dinner)) {
+            // 'note' anahtarını menü öğesi olarak gösterme
+            if (v && k !== 'note') {
+                const ic = itemIcons[k] || '🍽️';
+                const nm = itemNames[k] || k;
+                dnh += `<div class="menu-item"><div class="menu-item-title">${ic} ${nm}</div><div class="menu-item-content">${v}</div></div>`;
+            }
+        }
+        dnh += '</div>'; // menu-grid div'ini kapat
+        
+        dg.innerHTML = dnh;
+    } else {
+        dg.innerHTML = '<div class="menu-item"><div class="menu-item-title">Akşam menüsü henüz hazır değil</div></div>';
+    }
+}
+
+function selectDate(date) {
+    if (date === 'today') {
+        const todayStr = getTodayDate();
+        currentDate = menuData[todayStr] ? todayStr : '2025-11-01';
+    } else {
+        currentDate = date;
+    }
+    displayMenu(currentDate);
+    toggleDropdown();
+    
+    const items = document.querySelectorAll('.dropdown-item');
+    items.forEach(item => item.classList.remove('active'));
+    
+    if (date === 'today') {
+        items[0].classList.add('active');
+    } else {
+        // İndexleme 0'dan başladığı için +1
+        const index = Object.keys(menuData).indexOf(date) + 1; 
+        if (items[index]) {
+            items[index].classList.add('active');
+        }
+    }
+}
+
+function toggleDropdown() {
+    const dropdown = document.getElementById('dropdownMenu');
+    dropdown.classList.toggle('show');
+}
+
+document.addEventListener('click', function (event) {
+    const dropdown = document.getElementById('dropdownMenu');
+    const btn = document.querySelector('.dropdown-btn');
+    if (!dropdown.contains(event.target) && !btn.contains(event.target)) {
+        dropdown.classList.remove('show');
+    }
+});
+
+document.addEventListener('DOMContentLoaded', function () {
+    // Sayfa yüklendiğinde önce veriyi çek, sonra menüyü göster
+    loadData(); 
+});
+    </script>
+</body>
+</html>
